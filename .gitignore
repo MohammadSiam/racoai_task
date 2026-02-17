@@ -4,6 +4,7 @@
 node_modules
 .pnp
 .pnp.js
+.claude
 
 # Local env files
 .env
@@ -26,6 +27,9 @@ coverage
 out/
 build
 dist
+
+# Uploads
+uploads/
 
 
 # Debug
