@@ -1,135 +1,144 @@
-# Turborepo starter
+# Role-Based Project Marketplace
 
-This Turborepo starter is maintained by the Turborepo core team.
+A full-stack project marketplace where **Buyers** create projects, **Problem Solvers** execute them, and **Admins** manage the platform. Built with a Turborepo monorepo architecture.
 
-## Using this example
+## Tech Stack
 
-Run the following command:
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 16, React 19, Tailwind CSS 4, shadcn/ui, Framer Motion |
+| Backend | Express 5, TypeORM, PostgreSQL |
+| Auth | JWT (httpOnly cookies), bcrypt |
+| Validation | Zod (shared between frontend and backend) |
+| Monorepo | Turborepo with npm workspaces |
 
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## Project Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+.
+├── apps/
+│   ├── frontend/          # Next.js App Router frontend (port 3000)
+│   └── backend/           # Express REST API (port 4000)
+├── packages/
+│   ├── ui/                # shadcn/ui components + Framer Motion animations
+│   ├── shared/            # Shared types, enums, Zod validators
+│   ├── eslint-config/     # ESLint configurations
+│   └── typescript-config/ # TypeScript configurations
+├── docker-compose.yml
+└── package.json
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## User Roles
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+| Role | Capabilities |
+|------|-------------|
+| **Admin** | View all users, change user roles, view all projects |
+| **Buyer** | Create projects, review requests, manage tasks, review submissions |
+| **Problem Solver** | Browse open projects, send requests, manage assigned tasks, upload submissions |
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Getting Started
 
-### Develop
+### Prerequisites
 
-To develop all apps and packages, run the following command:
+- Node.js >= 18
+- Docker (for PostgreSQL)
+- npm
 
-```
-cd my-turborepo
+### 1. Clone and install dependencies
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+```bash
+git clone <repository-url>
+cd Practice
+npm install
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 2. Start the database
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+```bash
+docker compose up postgres -d
 ```
 
-### Remote Caching
+This starts a PostgreSQL 16 container on port `5432` with:
+- Database: `marketplace`
+- User: `postgres`
+- Password: `postgres`
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### 3. Configure environment variables
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```bash
+cp apps/backend/.env.example apps/backend/.env
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+The default `.env` values work out of the box with the Docker PostgreSQL setup.
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### 4. Seed the database
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```bash
+npm run db:seed --workspace=backend
 ```
 
-## Useful Links
+This creates the database tables and seeds an admin account.
 
-Learn more about the power of Turborepo:
+### 5. Start development servers
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+```bash
+npm run dev
+```
+
+This starts both frontend and backend concurrently:
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:4000/api
+
+## Default Admin Account
+
+| Field | Value |
+|-------|-------|
+| Email | `admin@marketplace.com` |
+| Password | `admin123` |
+
+> **Important:** Change these credentials in production.
+
+## Running with Docker (Full Stack)
+
+To run everything (database + backend + frontend) in containers:
+
+```bash
+docker compose up --build
+```
+
+Services:
+- **Frontend**: http://localhost:3000
+- **Backend**: http://localhost:4000
+- **PostgreSQL**: localhost:5432
+
+## API Endpoints
+
+| Group | Base Path | Description |
+|-------|----------|-------------|
+| Auth | `/api/auth` | Register, login, logout, get current user |
+| Users | `/api/users` | List users, change roles (admin only) |
+| Profile | `/api/profile` | Solver profile CRUD |
+| Projects | `/api/projects` | Project CRUD, assign solver, update status |
+| Requests | `/api/projects/:id/requests` | Solver requests to join projects |
+| Tasks | `/api/projects/:id/tasks` | Task CRUD within projects |
+| Submissions | `/api/tasks/:id/submissions` | File submissions for tasks |
+
+## Workflow
+
+1. **Admin** seeds the platform and manages user roles
+2. **Buyer** creates a project with a title, description, budget, and deadline
+3. **Problem Solver** browses open projects and sends a request to join
+4. **Buyer** reviews requests and accepts a solver (project becomes assigned)
+5. **Buyer/Solver** creates tasks within the project
+6. **Solver** works on tasks and uploads ZIP file submissions
+7. **Buyer** reviews submissions and accepts or rejects them
+8. Project is marked as completed when all work is done
+
+## Available Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start all apps in development mode |
+| `npm run build` | Build all packages and apps |
+| `npm run lint` | Lint all packages and apps |
+| `npm run db:seed --workspace=backend` | Seed the database with admin account |

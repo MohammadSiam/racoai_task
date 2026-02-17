@@ -7,7 +7,6 @@ import { useCreateRequest } from "@/lib/hooks/use-requests";
 import { ProjectCard } from "@/components/projects/project-card";
 import { PageSkeleton } from "@/components/shared/loading-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { AnimatedList } from "@repo/ui/animations";
 import {
   Dialog,
   DialogContent,
@@ -32,22 +31,24 @@ export default function SolverBrowsePage() {
   const projects = data?.data || [];
 
   return (
-    <PageContainer title="Browse Projects" description="Find projects to work on">
-      {projects.length === 0 ? (
-        <EmptyState title="No open projects" description="Check back later for new projects." icon={Search} />
-      ) : (
-        <AnimatedList>
+    <>
+      <PageContainer title="Browse Projects" description="Find projects to work on">
+        {projects.length === 0 ? (
+          <EmptyState title="No open projects" description="Check back later for new projects." icon={Search} />
+        ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {projects.map((project: any) => (
-              <div key={project.id} onClick={() => setRequestProject(project.id)} className="cursor-pointer">
-                <ProjectCard project={project} href="#" />
-              </div>
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onClick={() => setRequestProject(project.id)}
+              />
             ))}
           </div>
-        </AnimatedList>
-      )}
+        )}
+      </PageContainer>
 
-      <Dialog open={!!requestProject} onOpenChange={() => setRequestProject(null)}>
+      <Dialog open={!!requestProject} onOpenChange={(open) => { if (!open) setRequestProject(null); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Request to Work on Project</DialogTitle>
@@ -84,6 +85,6 @@ export default function SolverBrowsePage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </PageContainer>
+    </>
   );
 }

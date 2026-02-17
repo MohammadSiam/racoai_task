@@ -41,7 +41,7 @@ export function TaskForm({ onSubmit, isLoading, onCancel }: TaskFormProps) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="order">Order</Label>
-          <Input id="order" type="number" {...register("order", { valueAsNumber: true })} placeholder="0" />
+          <Input id="order" type="number" {...register("order")} placeholder="0" />
         </div>
       </div>
       <div className="flex gap-2">

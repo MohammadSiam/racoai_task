@@ -87,8 +87,14 @@ export default function BuyerProjectDetailPage({ params }: { params: Promise<{ i
               requests={requests}
               isBuyer
               onAccept={(requestId, solverId) => {
-                acceptRequest.mutate({ projectId: id, requestId });
-                assignProject.mutate({ id, solverId });
+                acceptRequest.mutate(
+                  { projectId: id, requestId },
+                  {
+                    onSuccess: () => {
+                      assignProject.mutate({ id, solverId });
+                    },
+                  },
+                );
               }}
               onReject={(requestId) => rejectRequest.mutate({ projectId: id, requestId })}
             />

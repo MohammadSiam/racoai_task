@@ -16,13 +16,13 @@ interface ProjectCardProps {
     deadline?: string | null;
     buyer?: { firstName: string; lastName: string };
   };
-  href: string;
+  href?: string;
+  onClick?: () => void;
 }
 
-export function ProjectCard({ project, href }: ProjectCardProps) {
-  return (
-    <Link href={href}>
-      <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
+export function ProjectCard({ project, href, onClick }: ProjectCardProps) {
+  const card = (
+    <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="text-base line-clamp-1">{project.title}</CardTitle>
@@ -52,6 +52,15 @@ export function ProjectCard({ project, href }: ProjectCardProps) {
           )}
         </CardContent>
       </Card>
-    </Link>
   );
+
+  if (onClick) {
+    return <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => { if (e.key === "Enter") onClick(); }}>{card}</div>;
+  }
+
+  if (href) {
+    return <Link href={href}>{card}</Link>;
+  }
+
+  return card;
 }

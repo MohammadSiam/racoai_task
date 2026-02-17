@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { UserRole, ProjectStatus, TaskStatus, SubmissionStatus } from "./enums";
 
+// Helper: treat empty strings as undefined for optional form fields
+const optionalStr = z.preprocess(
+  (val) => (val === "" || val === undefined ? undefined : val),
+  z.string().min(1).optional(),
+);
+const optionalNum = z.preprocess(
+  (val) => (val === "" || val === undefined || (typeof val === "number" && isNaN(val)) ? undefined : Number(val)),
+  z.number().int().nonnegative().optional(),
+);
+
 // Auth
 export const registerSchema = z.object({
   email: z.string().email(),
@@ -28,14 +38,14 @@ export const createProjectSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().min(1).max(5000),
   budget: z.number().positive(),
-  deadline: z.string().min(1).optional(),
+  deadline: optionalStr,
 });
 
 export const updateProjectSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   description: z.string().min(1).max(5000).optional(),
   budget: z.number().positive().optional(),
-  deadline: z.string().min(1).optional().nullable(),
+  deadline: optionalStr.nullable(),
 });
 
 export const updateProjectStatusSchema = z.object({
@@ -60,16 +70,22 @@ export const createRequestSchema = z.object({
 // Task
 export const createTaskSchema = z.object({
   title: z.string().min(1).max(200),
-  description: z.string().max(5000).optional(),
-  dueDate: z.string().min(1).optional(),
-  order: z.number().int().nonnegative().optional(),
+  description: z.preprocess(
+    (val) => (val === "" || val === undefined ? undefined : val),
+    z.string().max(5000).optional(),
+  ),
+  dueDate: optionalStr,
+  order: optionalNum,
 });
 
 export const updateTaskSchema = z.object({
   title: z.string().min(1).max(200).optional(),
-  description: z.string().max(5000).optional(),
-  dueDate: z.string().min(1).optional().nullable(),
-  order: z.number().int().nonnegative().optional(),
+  description: z.preprocess(
+    (val) => (val === "" || val === undefined ? undefined : val),
+    z.string().max(5000).optional(),
+  ),
+  dueDate: optionalStr.nullable(),
+  order: optionalNum,
 });
 
 export const updateTaskStatusSchema = z.object({
